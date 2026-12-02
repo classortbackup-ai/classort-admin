@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<script>try{var t=localStorage.getItem("classort-admin-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#032B43">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='116' fill='%23032B43'/%3E%3Cpath transform='translate(6 7)' d='M167 127Q167 118 176 118L336 118Q345 118 350.54 125.1L417.46 210.9Q423 218 414 218L293 218Q290 218 291.71 220.47L331.86 278.36Q333 280 333 282L333 371Q333 380 324 380L164 380Q155 380 149.46 372.9L82.54 287.1Q77 280 86 280L303 280Q306 280 304.26 277.55L263.16 219.63Q262 218 260 218L176 218Q167 218 167 209Z' fill='%23FFBA08'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>کلاسورت — پنل مالک</title>
+<style>
+@font-face{font-family:"Vaz";src:url("fonts/Vazirmatn-var.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --canvas:#032B43;--bg:#EEF3F8;--paper:#F8FBFD;--field:#DFE8F1;--hdr:#DCE8F3;
+  --ink:#032B43;--ink2:#3C5466;--mute:#7A8D9B;--tab:#A9B8C4;--line:#CFDBE6;--line2:#E1E9F0;
+  --acc:#3F88C5;--acc2:#2F74AE;--on-acc:#F8FBFD;--acc-t:#D6E6F4;
+  --ok:#136F63;--ok-t:#D4EBE7;--warn:#7A5300;--warn-s:#FFBA08;--warn-t:#FFF1C9;--err:#B00000;--err-t:#FADADA;
+  --rail-ink:rgba(238,243,248,.6);--rail-on:#FFBA08;--rail-on-ink:#032B43;--rail-mark:#EEF3F8;
+  --shadow:0 14px 44px rgba(3,43,67,.18);--rc:24px;--rail-w:88px;color-scheme:light;
+}
+html[data-theme=dark]{
+  --canvas:#021C2C;--bg:#0B0C0E;--paper:#15171A;--field:#1E2125;--hdr:#15171A;
+  --ink:#E9EEF2;--ink2:#B3BCC4;--mute:#7A848D;--tab:#454C53;--line:#2C3137;--line2:#1D2024;
+  --acc:#5FA0D6;--acc2:#7DB3E0;--on-acc:#071824;--acc-t:#16283A;
+  --ok:#4FC2B1;--ok-t:#0F2A26;--warn:#FFBA08;--warn-t:#2E2408;--err:#FF6B6B;--err-t:#2E0B0B;
+  --rail-ink:rgba(233,238,242,.55);--rail-mark:#5FA0D6;--shadow:0 14px 44px rgba(0,0,0,.6);color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:"Vaz",Tahoma,sans-serif;background:var(--canvas);color:var(--ink);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.num{font-feature-settings:"tnum"}
+.ltr{direction:ltr;text-align:left}
+
+/* fields */
+input,select,textarea{background-color:var(--field);border:0;border-radius:12px;padding:10px 13px;outline:none;min-width:0;width:100%;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .15s,background .15s}
+input:hover,select:hover,textarea:hover{box-shadow:inset 0 0 0 1.5px var(--line)}
+input:focus,select:focus,textarea:focus{box-shadow:inset 0 0 0 2px var(--acc);background-color:var(--paper)}
+input::placeholder,textarea::placeholder{color:var(--mute)}
+textarea{resize:vertical}
+.field{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--mute);font-weight:600;margin-bottom:14px}
+.field input,.field select,.field textarea{font-size:14px;color:var(--ink);font-weight:500}
+.field .hint{font-weight:500;margin:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.step{display:flex;align-items:center;background:var(--field);border-radius:12px;padding:3px;gap:2px}
+.step input{background:transparent!important;box-shadow:none!important;text-align:center;font-weight:700;padding:7px 2px}
+.step button{width:36px;height:36px;border:0;border-radius:9px;background:transparent;color:var(--ink2);cursor:pointer;font-size:18px;flex:none}
+.step button:hover{background:var(--paper);color:var(--acc)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:var(--field);color:var(--ink);border-radius:999px;padding:9px 20px;cursor:pointer;font-weight:600;white-space:nowrap;transition:background .15s,color .15s,transform .1s}
+.btn:hover{background:var(--acc-t);color:var(--acc)}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--acc);color:var(--on-acc)}
+.btn.pri:hover{background:var(--acc2)}
+.btn.gold{background:var(--rail-on);color:var(--rail-on-ink)}
+.btn.ghost{background:transparent;color:var(--ink2)}
+.btn.ghost:hover{background:var(--field);color:var(--ink)}
+.btn.danger{background:var(--err-t);color:var(--err)}
+.btn.sm{padding:6px 14px;font-size:12.5px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn svg{width:17px;height:17px}
+
+/* frame */
+.app{display:grid;grid-template-columns:var(--rail-w) 1fr;min-height:100vh}
+aside.rail{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;padding:22px 0 18px;gap:10px;z-index:20}
+.mark{width:48px;height:48px;display:grid;place-items:center;margin-bottom:22px;color:var(--rail-mark)}
+.mark svg{width:42px}
+.ri{position:relative;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:var(--rail-ink);cursor:pointer;border:0;background:transparent;transition:background .15s,color .15s}
+.ri svg{width:23px;height:23px}
+.ri:hover{background:rgba(238,243,248,.1);color:#EEF3F8}
+.ri.on{background:var(--rail-on);color:var(--rail-on-ink)}
+.ri .tip{position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%) translateX(6px);background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;white-space:nowrap;padding:5px 11px;border-radius:8px;opacity:0;pointer-events:none;transition:.15s;z-index:40}
+.ri:hover .tip{opacity:1;transform:translateY(-50%)}
+.rail .sp{flex:1}
+.wrap{min-width:0;margin:14px 0 14px 14px;background:var(--bg);border-radius:30px;min-height:calc(100vh - 28px);display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:12px;padding:22px 40px 14px;background:var(--bg);border-radius:30px 30px 0 0}
+.tabs{display:flex;gap:28px;align-items:baseline;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{font-size:26px;font-weight:700;color:var(--tab);cursor:pointer;letter-spacing:-.3px;transition:color .15s;line-height:1.3;white-space:nowrap;display:flex;align-items:baseline;gap:6px}
+.tabs a small{font-size:13px;font-weight:700}
+.tabs a:hover{color:var(--ink2)}
+.tabs a.on{color:var(--ink)}
+.top .sp{flex:1}
+.who{font-size:12.5px;color:var(--mute)}
+main{padding:10px 40px 60px;min-width:0}
+
+/* page header */
+.ph{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:6px 0 20px;background:var(--hdr);border-radius:var(--rc);padding:22px 26px;flex-wrap:wrap}
+.stats{display:flex;gap:34px;flex-wrap:wrap}
+.stat b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.stat span{font-size:12px;color:var(--ink2);font-weight:600}
+.stat.warn b{color:var(--warn)}
+html[data-theme=dark] .stat.warn b{color:var(--warn-s)}
+.search{max-width:280px;background-color:var(--paper)}
+html[data-theme=dark] .search{background-color:var(--field)}
+
+/* licence cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+.lc{background:var(--paper);border-radius:var(--rc);padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.lc-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.lc-h h3{margin:0;font-size:16px;font-weight:800;line-height:1.45}
+.lc-h .sub{font-size:12.5px;color:var(--mute);margin-top:2px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700;white-space:nowrap;flex:none}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.p-active{background:var(--ok-t);color:var(--ok)}
+.p-pending{background:var(--field);color:var(--ink2)}
+.p-suspended{background:var(--warn-t);color:var(--warn)}
+.p-expired,.p-revoked{background:var(--err-t);color:var(--err)}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mi{background:var(--bg);border-radius:16px;padding:10px 14px}
+.mi .k{font-size:11px;color:var(--mute);font-weight:700}
+.mi .v{font-weight:700;font-size:14px}
+.mi .s{font-size:11.5px;color:var(--mute)}
+.bar{height:6px;background:var(--field);border-radius:3px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.bar.warn i{background:var(--warn-s)}
+.bar.err i{background:var(--err)}
+.lc .acts{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--line2);padding-top:12px}
+.lc .code{font-size:12px;color:var(--mute)}
+.empty{background:var(--paper);border-radius:var(--rc);padding:60px 34px;text-align:center;color:var(--ink2)}
+.empty b{display:block;color:var(--ink);font-size:18px;font-weight:800;margin-bottom:6px}
+
+.sup{background:var(--warn-t);border-radius:16px;padding:10px 14px;font-size:13px;color:var(--ink)}
+.sup b{color:var(--warn)}
+html[data-theme=dark] .sup b{color:var(--warn-s)}
+.flags{display:flex;gap:6px;flex-wrap:wrap}
+.flag{background:var(--acc-t);color:var(--acc);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.flag.e{background:var(--err-t);color:var(--err)}
+.ri .c{position:absolute;top:2px;left:2px;min-width:18px;height:18px;border-radius:9px;background:var(--rail-on);color:var(--rail-on-ink);font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 4px;box-shadow:0 0 0 2px var(--canvas)}
+.ri.on .c{background:var(--ink);color:var(--bg)}
+.acting{background:var(--rail-on);color:var(--rail-on-ink);border-radius:30px 30px 0 0;padding:10px 40px;display:flex;align-items:center;gap:12px;font-weight:700;font-size:13.5px}
+.acting .btn{margin-inline-start:auto;background:var(--rail-on-ink);color:var(--rail-on)}
+.item{background:var(--paper);border-radius:20px;padding:16px 20px;margin-bottom:12px}
+.item .h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.item .h b{font-size:15px}
+.item .m{font-size:12px;color:var(--mute)}
+.item .body{margin:8px 0 0;white-space:pre-wrap;word-break:break-word}
+.item pre{direction:ltr;text-align:left;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:11.5px;overflow:auto;max-height:180px;margin:10px 0 0;white-space:pre-wrap;word-break:break-all}
+.item .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.item.done{opacity:.55}
+.cnt{background:var(--err-t);color:var(--err);border-radius:999px;padding:2px 10px;font-weight:800;font-size:12px}
+.log{display:flex;flex-direction:column}
+.log .r{display:grid;grid-template-columns:118px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line2);font-size:13px}
+.log .r:last-child{border:0}
+.log .t{color:var(--mute);font-size:12px}
+.log .s{color:var(--warn);font-weight:700}
+html[data-theme=dark] .log .s{color:var(--warn-s)}
+
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login .box{background:var(--bg);border-radius:30px;padding:34px 30px;width:100%;max-width:400px}
+.login .mark{color:var(--canvas);margin:0 0 14px;width:52px;height:52px}
+html[data-theme=dark] .login .mark{color:var(--acc)}
+.login h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
+.login p{margin:2px 0 24px;color:var(--ink2);font-size:13px}
+.err{color:var(--err);font-size:13px;min-height:20px;margin:0 0 10px;font-weight:600}
+
+/* dialog */
+dialog{border:0;border-radius:var(--rc);padding:0;background:var(--paper);color:var(--ink);width:min(520px,94vw);box-shadow:var(--shadow);max-height:90vh}
+dialog::backdrop{background:rgba(3,43,67,.5)}
+dialog form{display:flex;flex-direction:column;max-height:90vh}
+.dh{padding:20px 24px 6px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dh h3{margin:0;font-size:18px;font-weight:800}
+.db{padding:12px 24px;overflow:auto}
+.df{padding:14px 24px 20px;display:flex;gap:8px}
+.x{border:0;background:var(--field);color:var(--ink2);cursor:pointer;width:34px;height:34px;border-radius:50%;font-size:18px;line-height:1;flex:none}
+.x:hover{color:var(--err);background:var(--err-t)}
+.grab{display:none}
+.codebox{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:22px;letter-spacing:.08em;background:var(--hdr);border-radius:16px;padding:18px 10px;text-align:center;direction:ltr;user-select:all;font-weight:700;word-break:break-all}
+.note{background:var(--warn-t);color:var(--ink);border-radius:14px;padding:11px 14px;font-size:13px;margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}
+.chip{border:0;border-radius:999px;padding:7px 14px;cursor:pointer;background:var(--field);font-weight:600;font-size:12.5px}
+.chip:hover{background:var(--acc-t);color:var(--acc)}
+.ul{display:flex;flex-direction:column;gap:8px}
+.ui{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:16px;padding:10px 14px}
+.ui .av{width:38px;height:38px;border-radius:50%;background:var(--acc-t);color:var(--acc);display:grid;place-items:center;font-weight:800;flex:none}
+.ui .nm{flex:1;min-width:0}
+.ui .nm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ui .nm span{font-size:12px;color:var(--mute)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,12px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:200;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.skel{background:var(--paper);border-radius:var(--rc);height:220px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+
+/* ===== mobile ===== */
+@media (max-width:760px){
+  .app{display:block;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  aside.rail{position:fixed;inset:auto 0 0 0;top:auto;height:auto;flex-direction:row;justify-content:space-around;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--canvas);gap:4px;z-index:50}
+  .mark,.rail .sp,.ri .tip{display:none}
+  .ri{width:auto;flex:1;height:52px;border-radius:14px;display:flex;flex-direction:column;gap:2px;font-size:10.5px;font-weight:600}
+  .ri .lbl{display:block}
+  .ri svg{width:21px;height:21px}
+  .ri.on{background:rgba(238,243,248,.1);color:var(--rail-on)}
+  .ri .c{top:0;left:calc(50% - 22px)}
+  .acting{border-radius:0;padding:10px 16px;font-size:12.5px}
+  .log .r{grid-template-columns:1fr;gap:0}
+  .ri.add{background:var(--rail-on);color:var(--rail-on-ink);flex:1.2}
+  .login .mark{display:grid}
+  .wrap{margin:0;border-radius:0;min-height:100vh;padding-top:env(safe-area-inset-top)}
+  .top{padding:16px 18px 10px;border-radius:0;flex-wrap:wrap;gap:6px}
+  .top .who{order:-1;width:100%;display:flex;justify-content:space-between;align-items:center}
+  .top .who b{font-size:17px;color:var(--ink);font-weight:800}
+  .tabs{gap:20px;width:100%;padding-bottom:2px}
+  .tabs a{font-size:19px}
+  main{padding:6px 14px 30px}
+  .ph{padding:16px 18px;margin:4px 0 14px;gap:14px}
+  .stats{gap:0;width:100%;display:grid;grid-template-columns:repeat(4,1fr)}
+  .stat b{font-size:22px}
+  .stat span{font-size:10.5px;line-height:1.3;display:block}
+  .search{max-width:none}
+  .grid{grid-template-columns:1fr;gap:12px}
+  .lc{padding:16px 16px;border-radius:20px;gap:12px}
+  .lc .acts .btn{flex:1 1 auto;padding:9px 12px}
+  input,select,textarea{font-size:16px!important} /* no iOS zoom */
+  dialog{width:100vw;max-width:100vw;margin:auto 0 0 0;border-radius:24px 24px 0 0;max-height:92vh}
+  dialog form{max-height:92vh}
+  dialog[open]{animation:sheet .22s ease}
+  @keyframes sheet{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+  .grab{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:10px auto 0}
+  .df{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+  .df .btn{flex:1;padding:12px}
+  .row2.keep{grid-template-columns:1fr 1fr}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media (min-width:761px){.ri .lbl,.mobile-only{display:none}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<div class="toast" id="toast"></div>
+
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+(() => {
+"use strict";
+const C = window.CLASSORT_CONFIG;
+const sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { auth: { persistSession: true, storageKey: "classort-owner-auth" } });
+const $root = document.getElementById("root"), dlg = document.getElementById("dlg"), dlgForm = document.getElementById("dlgForm");
+
+const LOGO = `<svg viewBox="70 110 360 280" fill="currentColor"><path d="M167 127Q167 118 176 118L336 118Q345 118 350.54 125.1L417.46 210.9Q423 218 414 218L293 218Q290 218 291.71 220.47L331.86 278.36Q333 280 333 282L333 371Q333 380 324 380L164 380Q155 380 149.46 372.9L82.54 287.1Q77 280 86 280L303 280Q306 280 304.26 277.55L263.16 219.63Q262 218 260 218L176 218Q167 218 167 209Z"/></svg>`;
+const I = {
+  list: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg>`,
+  plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+  sync: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>`,
+  moon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>`,
+  inbox: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4.5"/><path d="M4 13.5 6.5 5h11l2.5 8.5h-5a3 3 0 0 1-6 0z"/></svg>`,
+  out: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h10"/></svg>`,
+};
+
+const ERR = {
+  "Invalid login credentials": "ایمیل یا رمز اشتباهه.",
+  forbidden: "این حساب دسترسی مالک نداره.",
+  not_found: "پیدا نشد.",
+  bad_status: "وضعیت نامعتبره.",
+  revoked_final: "لایسنس باطل‌شده قابل تغییر نیست.",
+  no_grant: "اجازه‌ی پشتیبانی تموم شده یا لغو شده.",
+  network: "اتصال به سرور برقرار نشد. اینترنت رو چک کن.",
+};
+const msg = (e) => { const m = (e && (e.message || e.error || e)) + ""; if (/fetch|network|Load failed/i.test(m)) return ERR.network; for (const k in ERR) if (m.includes(k)) return ERR[k]; return "خطا: " + m; };
+const esc = (s) => (s ?? "").toString().replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fa = (n) => Number(n).toLocaleString("fa-IR");
+const jdate = (d) => d ? new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", month: "long", day: "numeric" }).format(new Date(d)) : "—";
+const daysLeft = (d) => Math.ceil((new Date(d) - Date.now()) / 864e5);
+const toast = (t) => { const el = document.getElementById("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2400); };
+const rpc = async (fn, args) => { const { data, error } = await sb.rpc(fn, args); if (error) throw error; return data; };
+const initials = (s) => (s || "?").trim().slice(0, 1);
+
+const STATUS = { active: "فعال", pending: "منتظر فعال‌سازی", suspended: "معلق", revoked: "باطل", expired: "منقضی" };
+const eff = (l) => (l.status === "active" && daysLeft(l.expires_at) <= 0) ? "expired" : l.status;
+const TABS = [
+  ["all", "همه", () => true],
+  ["active", "فعال", (l) => eff(l) === "active"],
+  ["pending", "منتظر", (l) => l.status === "pending"],
+  ["soon", "نزدیک انقضا", (l) => eff(l) === "active" && daysLeft(l.expires_at) <= 30],
+  ["stopped", "متوقف", (l) => ["suspended", "revoked", "expired"].includes(eff(l))],
+];
+
+let S = { L: null, X: null, view: "lic", tab: "all", itab: "support", q: "", email: "" };
+
+function setTheme() {
+  const d = document.documentElement, next = d.dataset.theme === "dark" ? "" : "dark";
+  if (next) d.dataset.theme = next; else delete d.dataset.theme;
+  try { localStorage.setItem("classort-admin-theme", next); } catch (e) {}
+}
+
+/* ---------- login ---------- */
+function renderLogin(error = "") {
+  $root.innerHTML = `<div class="login"><form class="box" id="lf">
+    <div class="mark">${LOGO}</div>
+    <h1>کلاسورت</h1><p>پنل مالک · مدیریت لایسنس دانشکده‌ها</p>
+    <label class="field">ایمیل<input class="ltr" type="email" name="email" required autocomplete="username" inputmode="email"></label>
+    <label class="field">رمز<input class="ltr" type="password" name="password" required autocomplete="current-password"></label>
+    <div class="err">${esc(error)}</div>
+    <button class="btn pri wide" style="padding:12px">ورود</button>
+  </form></div>`;
+  document.getElementById("lf").onsubmit = async (e) => {
+    e.preventDefault(); const f = new FormData(e.target), b = e.target.querySelector("button");
+    b.disabled = true; b.textContent = "در حال ورود…";
+    const { error } = await sb.auth.signInWithPassword({ email: f.get("email").trim(), password: f.get("password") });
+    if (error) return renderLogin(msg(error));
+    boot();
+  };
+}
+
+/* ---------- data ---------- */
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return renderLogin();
+  S.email = session.user.email;
+  if (!S.L) renderShell();
+  try { [S.L, S.X] = await Promise.all([rpc("owner_overview"), rpc("owner_inbox")]); }
+  catch (e) { await sb.auth.signOut(); S.L = null; S.X = null; return renderLogin(msg(e)); }
+  renderShell();
+}
+
+/* ---------- shell ---------- */
+function renderShell() {
+  const L = S.L || [];
+  const cnt = (fn) => L.filter(fn).length;
+  $root.innerHTML = `
+  <div class="app">
+    <aside class="rail">
+      <div class="mark">${LOGO}</div>
+      <button class="ri ${S.view === "lic" ? "on" : ""}" type="button" data-v="lic">${I.list}<span class="lbl">لایسنس‌ها</span><span class="tip">لایسنس‌ها</span></button>
+      <button class="ri ${S.view === "inbox" ? "on" : ""}" type="button" data-v="inbox">${I.inbox}${inboxCount() ? `<span class="c">${fa(inboxCount())}</span>` : ""}<span class="lbl">صندوق</span><span class="tip">پشتیبانی، گزارش‌ها، خطاها</span></button>
+      <button class="ri add" type="button" data-a="new">${I.plus}<span class="lbl">جدید</span><span class="tip">لایسنس جدید</span></button>
+      <div class="sp"></div>
+      <button class="ri" type="button" data-a="sync">${I.sync}<span class="lbl">تازه‌سازی</span><span class="tip">به‌روزرسانی</span></button>
+      <button class="ri" type="button" data-a="theme">${I.moon}<span class="lbl">تم</span><span class="tip">تم روشن / تیره</span></button>
+      <button class="ri" type="button" data-a="out">${I.out}<span class="lbl">خروج</span><span class="tip">خروج</span></button>
+    </aside>
+    <div class="wrap">
+      ${actingBar()}
+      <div class="top">
+        <div class="who"><b class="mobile-only">${S.view === "lic" ? "لایسنس‌ها" : "صندوق"}</b><span class="ltr num">${esc(S.email)}</span></div>
+        <nav class="tabs">${S.view === "lic"
+          ? TABS.map(([k, t, fn]) => `<a data-t="${k}" class="${S.tab === k ? "on" : ""}">${t}${S.L ? `<small>${fa(cnt(fn))}</small>` : ""}</a>`).join("")
+          : ITABS.map(([k, t]) => `<a data-it="${k}" class="${S.itab === k ? "on" : ""}">${t}${S.X ? `<small>${fa(itabCount(k))}</small>` : ""}</a>`).join("")}</nav>
+      </div>
+      <main>${S.view === "inbox" ? `<div id="inbox"></div>` : `
+        <section class="ph">
+          <div class="stats">
+            <div class="stat"><b>${S.L ? fa(cnt(TABS[1][2])) : "–"}</b><span>دانشکده‌ی فعال</span></div>
+            <div class="stat"><b>${S.L ? fa(L.reduce((a, l) => a + (eff(l) === "active" ? l.users : 0), 0)) : "–"}</b><span>کاربر فعال</span></div>
+            <div class="stat warn"><b>${S.L ? fa(cnt(TABS[3][2])) : "–"}</b><span>انقضا تا ۳۰ روز</span></div>
+            <div class="stat"><b>${S.L ? fa(cnt(TABS[2][2])) : "–"}</b><span>کد فعال‌نشده</span></div>
+          </div>
+          <input class="search" type="search" id="q" placeholder="جستجو: اسم دانشکده، دانشگاه…" value="${esc(S.q)}">
+        </section>
+        <div id="list"></div>`}
+      </main>
+    </div>
+  </div>`;
+  $root.querySelectorAll("[data-t]").forEach((a) => a.onclick = () => { S.tab = a.dataset.t; renderShell(); });
+  $root.querySelectorAll("[data-it]").forEach((a) => a.onclick = () => { S.itab = a.dataset.it; renderShell(); });
+  $root.querySelectorAll("[data-v]").forEach((a) => a.onclick = () => { S.view = a.dataset.v; renderShell(); scrollTo(0, 0); });
+  const ex = document.getElementById("exitSupport"); if (ex) ex.onclick = exitSupport;
+  if (S.view === "inbox") return renderInbox();
+  $root.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => ({
+    new: newLicense, sync: () => { boot(); toast("به‌روز شد"); }, theme: setTheme,
+    out: async () => { await sb.auth.signOut(); S.L = null; renderLogin(); },
+  })[b.dataset.a]());
+  const q = document.getElementById("q"); if (!q) return;
+  q.oninput = () => { S.q = q.value; renderList(); };
+  renderList();
+}
+
+function renderList() {
+  const box = document.getElementById("list");
+  if (!S.L) { box.innerHTML = `<div class="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>`; return; }
+  const fn = TABS.find((t) => t[0] === S.tab)[2], q = S.q.trim();
+  const rows = S.L.filter(fn).filter((l) => !q || [l.label, l.tenant?.name, l.tenant?.university, l.notes].join(" ").includes(q));
+  if (!rows.length) {
+    box.innerHTML = `<div class="empty"><b>${S.L.length ? "موردی پیدا نشد" : "هنوز لایسنسی نساختی"}</b>${S.L.length ? "فیلتر یا جستجو رو عوض کن." : "از «لایسنس جدید» اولین کد فعال‌سازی رو بساز."}
+      ${S.L.length ? "" : `<div style="margin-top:18px"><button class="btn pri" id="e-new">${I.plus} لایسنس جدید</button></div>`}</div>`;
+    const b = document.getElementById("e-new"); if (b) b.onclick = newLicense;
+    return;
+  }
+  box.innerHTML = `<div class="grid">${rows.map(card).join("")}</div>`;
+  box.querySelectorAll("[data-act]").forEach((b) => b.onclick = () => act(b.dataset.act, b.dataset.id));
+}
+
+function card(l) {
+  const s = eff(l), d = daysLeft(l.expires_at);
+  const span = Math.max(1, (new Date(l.expires_at) - new Date(l.activated_at || l.created_at)) / 864e5);
+  const pct = Math.max(0, Math.min(100, (d / span) * 100));
+  const barCls = d <= 0 ? "err" : d <= 30 ? "warn" : "";
+  const uPct = Math.min(100, (l.users / l.max_users) * 100);
+  return `<article class="lc">
+    <div class="lc-h">
+      <div><h3>${esc(l.tenant?.name || l.label)}</h3>
+        <div class="sub">${esc(l.tenant ? (l.tenant.university || l.label) : "صادرشده برای: " + l.label)}</div></div>
+      <span class="pill p-${s}">${STATUS[s]}</span>
+    </div>
+    <div class="meta">
+      <div class="mi"><div class="k">انقضا</div><div class="v">${jdate(l.expires_at)}</div>
+        <div class="s">${d > 0 ? fa(d) + " روز مانده" : "گذشته"}</div><div class="bar ${barCls}"><i style="width:${pct}%"></i></div></div>
+      <div class="mi"><div class="k">کاربر</div><div class="v num">${fa(l.users)} از ${fa(l.max_users)}</div>
+        <div class="s">${fa(l.max_devices_per_user)} دستگاه برای هر نفر</div><div class="bar"><i style="width:${uPct}%"></i></div></div>
+    </div>
+    ${l.support ? `<div class="sup"><b>درخواست پشتیبانی</b> تا ${jtime(l.support.until)}${l.support.note ? `<div>«${esc(l.support.note)}»</div>` : ""}</div>` : ""}
+    ${(l.open_problems || l.errors_7d) ? `<div class="flags">${l.open_problems ? `<span class="flag">${fa(l.open_problems)} گزارش مشکل باز</span>` : ""}${l.errors_7d ? `<span class="flag e">${fa(l.errors_7d)} خطا در ۷ روز</span>` : ""}</div>` : ""}
+    <div class="code">کد …<span class="ltr num">${esc(l.code_hint)}</span> · آخرین فعالیت: ${l.last_activity ? jdate(l.last_activity) : "—"}${l.notes ? " · " + esc(l.notes) : ""}</div>
+    <div class="acts">
+      ${l.status === "active" ? `<button class="btn sm" data-act="suspend" data-id="${l.id}">تعلیق</button>` : ""}
+      ${l.status === "suspended" ? `<button class="btn sm pri" data-act="resume" data-id="${l.id}">فعال‌سازی دوباره</button>` : ""}
+      ${l.status !== "revoked" ? `<button class="btn sm" data-act="edit" data-id="${l.id}">تمدید / ویرایش</button>` : ""}
+      ${l.support ? `<button class="btn sm gold" data-act="enter" data-id="${l.id}">ورود به فضای کاری</button>` : ""}
+      ${l.tenant ? `<button class="btn sm" data-act="users" data-id="${l.id}">کاربران</button>` : ""}
+      ${l.tenant ? `<button class="btn sm" data-act="log" data-id="${l.id}">فعالیت</button>` : ""}
+      ${l.status !== "revoked" ? `<button class="btn sm danger" data-act="revoke" data-id="${l.id}">ابطال</button>` : ""}
+    </div>
+  </article>`;
+}
+
+/* ---------- support & inbox ---------- */
+const jtime = (d) => d ? new Intl.DateTimeFormat("fa-IR-u-ca-persian", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(d)) : "—";
+const ITABS = [["support", "پشتیبانی"], ["problems", "گزارش‌ها"], ["errors", "خطاها"]];
+const openProblems = () => (S.X?.problems || []).filter((p) => p.status === "open");
+function itabCount(k) { if (!S.X) return 0; return k === "support" ? S.X.support.length : k === "problems" ? openProblems().length : S.X.errors.length; }
+function inboxCount() { return S.X ? S.X.support.length + openProblems().length : 0; }
+function actingBar() {
+  const a = S.X?.acting; if (!a) return "";
+  const t = (S.L || []).find((l) => l.tenant?.id === a.tenant)?.tenant;
+  return `<div class="acting">الان در حالت پشتیبانیِ «${esc(t?.name || "؟")}» هستی (تا ${jtime(a.until)}) — هر ذخیره در اپ روی داده‌ی همون دانشکده اعمال می‌شه.<button class="btn sm" id="exitSupport" type="button">خروج از حالت پشتیبانی</button></div>`;
+}
+async function enterSupport(tenant) {
+  try {
+    await rpc("owner_support_enter", { p_tenant: tenant.id });
+    toast("حالت پشتیبانی فعال شد");
+    const url = C.APP_URL || "";
+    if (url) window.open(url, "_blank", "noopener");
+    boot();
+  } catch (e) { toast(/no_grant/.test(e.message) ? "اجازه‌ی پشتیبانی تموم شده یا لغو شده." : msg(e)); boot(); }
+}
+async function exitSupport() { try { await rpc("owner_support_exit"); toast("از حالت پشتیبانی خارج شدی"); boot(); } catch (e) { toast(msg(e)); } }
+
+const ACT = {
+  "workspace.save": "ذخیره‌ی داده", "version.save": "ذخیره‌ی نسخه", "version.delete": "حذف نسخه", "version.restore": "بازگردانی نسخه",
+  "member.add": "افزودن کاربر", "member.remove": "حذف کاربر", "member.update": "تغییر نقش/وضعیت کاربر", "member.password": "تغییر رمز کاربر",
+  "devices.reset": "ریست دستگاه", "device.register": "ثبت دستگاه جدید", "license.activate": "فعال‌سازی لایسنس",
+  "support.grant": "اجازه‌ی پشتیبانی", "support.revoke": "لغو اجازه‌ی پشتیبانی", "support.enter": "ورود پشتیبانی", "support.exit": "خروج پشتیبانی",
+  "support.snapshot": "نسخه‌ی پشتیبان قبل از ویرایش پشتیبانی", "problem.report": "گزارش مشکل",
+  "owner.license.update": "تغییر لایسنس توسط مالک", "owner.member.disable": "تغییر وضعیت کاربر توسط مالک",
+};
+async function activityDlg(tenant) {
+  let rows;
+  try { rows = await rpc("owner_activity", { p_tenant: tenant.id, p_limit: 200 }); } catch (e) { return toast(msg(e)); }
+  openDlg(`فعالیت ${esc(tenant.name)}`, rows.length ? `<div class="log">${rows.map((r) => `
+    <div class="r"><div class="t">${jtime(r.at)}</div>
+    <div><span class="${r.detail?.support || /^support/.test(r.action) ? "s" : ""}">${ACT[r.action] || esc(r.action)}</span> · ${esc(r.who)}
+    ${r.detail?.note ? `<div class="t">«${esc(r.detail.note)}»</div>` : ""}</div></div>`).join("")}</div>`
+    : `<div class="empty" style="padding:30px">هنوز فعالیتی ثبت نشده.</div>`, "", async () => {});
+}
+
+function renderInbox() {
+  const box = document.getElementById("inbox"), X = S.X;
+  if (!X) { box.innerHTML = `<div class="skel"></div>`; return; }
+  const empty = (t) => `<div class="empty"><b>${t}</b></div>`;
+  if (S.itab === "support") {
+    box.innerHTML = X.support.length ? X.support.map((g) => `<div class="item">
+      <div class="h"><div><b>${esc(g.tenant.name)}</b><div class="m">${esc(g.tenant.university || "")} · اجازه از ${esc(g.by || "ادمین")} · ${jtime(g.created_at)}</div></div>
+        <span class="pill p-suspended">تا ${jtime(g.expires_at)}</span></div>
+      ${g.note ? `<div class="body">«${esc(g.note)}»</div>` : ""}
+      <div class="acts"><button class="btn sm gold" data-enter="${g.tenant.id}">ورود به فضای کاری</button><button class="btn sm" data-log="${g.tenant.id}">فعالیت</button>
+      ${g.used_at ? `<span class="m" style="align-self:center">اولین ورود: ${jtime(g.used_at)}</span>` : ""}</div></div>`).join("")
+      : empty("درخواست پشتیبانی بازی نیست");
+  } else if (S.itab === "problems") {
+    box.innerHTML = X.problems.length ? X.problems.map((p) => `<div class="item ${p.status === "done" ? "done" : ""}">
+      <div class="h"><div><b>${esc(p.tenant?.name || "بدون دانشکده")}</b><div class="m ltr">${esc(p.email || "")}</div></div><span class="m">${jtime(p.created_at)}</span></div>
+      <div class="body">${esc(p.text)}</div>
+      ${p.context ? `<details><summary class="m" style="cursor:pointer;margin-top:8px">اطلاعات فنی همراه گزارش</summary><pre>${esc(JSON.stringify(p.context, null, 2))}</pre></details>` : ""}
+      <div class="acts"><button class="btn sm ${p.status === "open" ? "pri" : ""}" data-pst="${p.id}" data-s="${p.status === "open" ? "done" : "open"}">${p.status === "open" ? "رسیدگی شد" : "باز کن دوباره"}</button>
+      ${p.tenant ? `<button class="btn sm" data-log="${p.tenant.id}">فعالیت</button>` : ""}</div></div>`).join("")
+      : empty("گزارشی نرسیده");
+  } else {
+    box.innerHTML = X.errors.length ? X.errors.map((e) => `<div class="item">
+      <div class="h"><div><b class="ltr" style="display:block">${esc(e.message)}</b><div class="m">${esc(e.tenant?.name || "—")} · نسخه‌ی ${esc(e.app_version || "؟")} · آخرین بار ${jtime(e.last_seen)}</div></div><span class="cnt">${fa(e.count)}×</span></div>
+      <details><summary class="m" style="cursor:pointer;margin-top:8px">جزئیات</summary><pre>${esc(e.stack || "")}
+
+${esc(e.ua || "")}${e.context ? "\n\n" + esc(JSON.stringify(e.context)) : ""}</pre></details>
+      <div class="acts"><button class="btn sm danger" data-edel="${e.id}">پاک کن</button></div></div>`).join("")
+      : empty("خطایی در ۳۰ روز گذشته ثبت نشده");
+  }
+  const findT = (id) => ({ id, name: (S.L || []).find((l) => l.tenant?.id === id)?.tenant?.name || "" });
+  box.querySelectorAll("[data-enter]").forEach((b) => b.onclick = () => enterSupport(findT(b.dataset.enter)));
+  box.querySelectorAll("[data-log]").forEach((b) => b.onclick = () => activityDlg(findT(b.dataset.log)));
+  box.querySelectorAll("[data-pst]").forEach((b) => b.onclick = async () => { try { await rpc("owner_problem_status", { p_id: b.dataset.pst, p_status: b.dataset.s }); boot(); } catch (e) { toast(msg(e)); } });
+  box.querySelectorAll("[data-edel]").forEach((b) => b.onclick = async () => { try { await rpc("owner_error_delete", { p_id: +b.dataset.edel }); boot(); } catch (e) { toast(msg(e)); } });
+}
+
+/* ---------- dialogs ---------- */
+function openDlg(title, body, foot, onSubmit) {
+  dlgForm.innerHTML = `<div class="grab"></div>
+    <div class="dh"><h3>${title}</h3><button class="x" value="cancel" aria-label="بستن">×</button></div>
+    <div class="db">${body}</div>${foot ? `<div class="df">${foot}</div>` : ""}`;
+  dlgForm.onsubmit = async (e) => {
+    if (e.submitter && e.submitter.value === "cancel") return;
+    e.preventDefault();
+    const err = dlgForm.querySelector(".err"), b = e.submitter;
+    if (b) b.disabled = true;
+    try { await onSubmit(new FormData(dlgForm)); }
+    catch (x) { if (err) err.textContent = msg(x); if (b) b.disabled = false; }
+  };
+  dlg.showModal();
+}
+dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+
+const dateOnly = (d) => d.toISOString().slice(0, 10);
+function presets(base) {
+  return `<div class="chips">${[[30, "+۱ ماه"], [150, "+۱ ترم"], [365, "+۱ سال"], [730, "+۲ سال"]]
+    .map(([d, t]) => `<button type="button" class="chip" data-days="${d}" data-base="${base || ""}">${t}</button>`).join("")}</div>`;
+}
+function wireDates() {
+  const input = dlgForm.querySelector("[name=expires]"), out = dlgForm.querySelector("#jp");
+  const show = () => out.textContent = input.value ? "به شمسی: " + jdate(input.value) : "";
+  dlgForm.querySelectorAll("[data-days]").forEach((b) => b.onclick = () => {
+    const base = b.dataset.base ? new Date(Math.max(Date.now(), new Date(b.dataset.base))) : new Date();
+    base.setDate(base.getDate() + +b.dataset.days); input.value = dateOnly(base); show();
+  });
+  dlgForm.querySelectorAll(".step").forEach((st) => {
+    const inp = st.querySelector("input");
+    st.querySelectorAll("button").forEach((b) => b.onclick = () => {
+      const v = Math.min(+inp.max, Math.max(+inp.min, (+inp.value || 0) + +b.dataset.d)); inp.value = v;
+    });
+  });
+  input.oninput = show; show();
+}
+const stepper = (name, val, min, max) =>
+  `<div class="step"><button type="button" data-d="1">+</button><input name="${name}" type="number" inputmode="numeric" min="${min}" max="${max}" value="${val}" required><button type="button" data-d="-1">−</button></div>`;
+
+function limitsFields(u, d) {
+  return `<div class="row2 keep">
+    <label class="field">حداکثر کاربر${stepper("users", u, 1, 500)}</label>
+    <label class="field">دستگاه برای هر کاربر${stepper("devices", d, 1, 20)}</label></div>`;
+}
+
+function newLicense() {
+  const def = new Date(); def.setDate(def.getDate() + 150);
+  openDlg("لایسنس جدید", `
+    <label class="field">صادر برای<input name="label" required maxlength="120" placeholder="مثلاً دانشکده‌ی معماری — دانشگاه …"></label>
+    <label class="field">تاریخ انقضا<input type="date" name="expires" required value="${dateOnly(def)}"><span class="hint" id="jp"></span></label>
+    ${presets()}
+    ${limitsFields(3, 2)}
+    <label class="field">یادداشت (فقط برای خودت)<textarea name="notes" rows="2" maxlength="500"></textarea></label>
+    <div class="err"></div>`,
+    `<button class="btn pri">ساختن کد</button><button class="btn ghost" value="cancel">انصراف</button>`,
+    async (f) => {
+      const r = await rpc("owner_create_license", {
+        p_label: f.get("label").trim(), p_expires_at: new Date(f.get("expires") + "T23:59:59").toISOString(),
+        p_max_users: +f.get("users"), p_max_devices: +f.get("devices"), p_notes: f.get("notes") || null,
+      });
+      showCode(r.code, f.get("label")); boot();
+    });
+  wireDates();
+}
+
+function showCode(code, label) {
+  openDlg("کد فعال‌سازی", `
+    <p style="margin:0 0 12px;color:var(--ink2)">برای <b style="color:var(--ink)">${esc(label)}</b></p>
+    <div class="codebox">${esc(code)}</div>
+    <div class="note">این کد <b>فقط همین یک بار</b> نمایش داده می‌شه و جایی ذخیره نمی‌شه. همین الان کپیش کن و برای دانشکده بفرست. اگه گم شد، لایسنس رو باطل کن و یکی جدید بساز.</div>`,
+    `<button class="btn pri" type="button" id="cp">کپی کد</button><button class="btn" type="button" id="sh">اشتراک‌گذاری</button><button class="btn ghost" value="cancel">بستن</button>`, async () => {});
+  document.getElementById("cp").onclick = async () => { try { await navigator.clipboard.writeText(code); toast("کد کپی شد"); } catch { toast("کد رو انتخاب و کپی کن"); } };
+  const sh = document.getElementById("sh");
+  if (navigator.share) sh.onclick = () => navigator.share({ text: `کد فعال‌سازی کلاسورت برای ${label}:\n${code}` }).catch(() => {});
+  else sh.remove();
+}
+
+function editLicense(l) {
+  openDlg("تمدید / ویرایش", `
+    <p style="margin:0 0 14px;color:var(--ink2)"><b style="color:var(--ink)">${esc(l.tenant?.name || l.label)}</b> · انقضای فعلی ${jdate(l.expires_at)}</p>
+    <label class="field">تاریخ انقضای جدید<input type="date" name="expires" required value="${l.expires_at.slice(0, 10)}"><span class="hint" id="jp"></span></label>
+    ${presets(l.expires_at)}
+    ${limitsFields(l.max_users, l.max_devices_per_user)}
+    <label class="field">یادداشت<textarea name="notes" rows="2" maxlength="500">${esc(l.notes)}</textarea></label>
+    ${l.users > 0 ? `<p class="hint" style="font-size:12px;color:var(--mute);margin:0 0 8px">الان ${fa(l.users)} کاربر داره. کم کردن سقف کسی رو حذف نمی‌کنه؛ فقط جلوی اضافه شدن رو می‌گیره.</p>` : ""}
+    <div class="err"></div>`,
+    `<button class="btn pri">ذخیره</button><button class="btn ghost" value="cancel">انصراف</button>`,
+    async (f) => {
+      await rpc("owner_update_license", { p_id: l.id, p_status: null, p_expires_at: new Date(f.get("expires") + "T23:59:59").toISOString(),
+        p_max_users: +f.get("users"), p_max_devices: +f.get("devices"), p_notes: f.get("notes") });
+      dlg.close(); toast("ذخیره شد"); boot();
+    });
+  wireDates();
+}
+
+function confirmDlg(title, body, ok, cls, fn) {
+  openDlg(title, `<p style="margin:0 0 6px;color:var(--ink2);font-size:14.5px">${body}</p><div class="err"></div>`,
+    `<button class="btn ${cls}">${ok}</button><button class="btn ghost" value="cancel">انصراف</button>`,
+    async () => { await fn(); dlg.close(); toast("انجام شد"); boot(); });
+}
+
+async function usersDlg(l) {
+  let list;
+  try { list = await rpc("owner_tenant_members", { p_tenant: l.tenant.id }); } catch (e) { return toast(msg(e)); }
+  const ROLE = { admin: "ادمین دانشکده", editor: "ویرایشگر", viewer: "فقط‌خواندنی" };
+  openDlg(`کاربران ${esc(l.tenant.name)}`, list.length ? `<div class="ul">${list.map((u) => `
+    <div class="ui"><div class="av">${esc(initials(u.display_name || u.email))}</div>
+      <div class="nm"><b>${esc(u.display_name || u.email)}</b><span>${ROLE[u.role]} · ${fa(u.devices)} دستگاه · ${u.last_seen ? jdate(u.last_seen) : "بدون ورود"}</span>
+        <div class="ltr" style="font-size:11.5px;color:var(--mute)">${esc(u.email)}</div></div>
+      <button type="button" class="btn sm ${u.disabled ? "pri" : "danger"}" data-u="${u.user_id}" data-d="${u.disabled ? 0 : 1}">${u.disabled ? "فعال کن" : "غیرفعال"}</button>
+    </div>`).join("")}</div><div class="err" style="margin-top:10px"></div>` : `<div class="empty" style="padding:30px">کاربری نداره.</div>`, "", async () => {});
+  dlgForm.querySelectorAll("[data-u]").forEach((b) => b.onclick = async () => {
+    b.disabled = true;
+    try { await rpc("owner_set_member_disabled", { p_user: b.dataset.u, p_disabled: b.dataset.d === "1" }); dlg.close(); usersDlg(l); }
+    catch (e) { dlgForm.querySelector(".err").textContent = msg(e); b.disabled = false; }
+  });
+}
+
+function act(kind, id) {
+  const l = S.L.find((x) => x.id === id), name = esc(l.tenant?.name || l.label);
+  const upd = (status) => rpc("owner_update_license", { p_id: id, p_status: status, p_expires_at: null, p_max_users: null, p_max_devices: null, p_notes: null });
+  if (kind === "edit") return editLicense(l);
+  if (kind === "users") return usersDlg(l);
+  if (kind === "log") return activityDlg(l.tenant);
+  if (kind === "enter") return enterSupport(l.tenant);
+  if (kind === "suspend") return confirmDlg("تعلیق لایسنس", `دسترسی همه‌ی کاربران «${name}» <b>همین الان</b> قطع می‌شه. داده‌هاشون روی سرور می‌مونه و با «فعال‌سازی دوباره» برمی‌گرده.`, "تعلیق کن", "danger", () => upd("suspended"));
+  if (kind === "resume") return confirmDlg("فعال‌سازی دوباره", `دسترسی «${name}» همین الان برمی‌گرده.`, "فعال کن", "pri", () => upd("active"));
+  if (kind === "revoke") return confirmDlg("ابطال لایسنس", `این کار <b>برگشت‌ناپذیره</b>. ${l.tenant ? "این دانشکده برای همیشه قفل می‌شه (داده‌ها در دیتابیس می‌مونن)." : "این کد دیگه قابل فعال‌سازی نیست."}`, "باطل کن", "danger", () => upd("revoked"));
+}
+
+sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") { S.L = null; renderLogin(); } });
+boot();
+})();
+</script>
+</body>
+</html>

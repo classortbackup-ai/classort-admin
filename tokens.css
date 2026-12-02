@@ -1,0 +1,22 @@
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("fonts/Vazirmatn-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --cls-paper: #f5f1e8;
+  --cls-paper-2: #ece6d9;
+  --cls-card: #fffdf8;
+  --cls-ink: #1d1a15;
+  --cls-ink-2: #5b554b;
+  --cls-ink-3: #8f887b;
+  --cls-line: #ddd5c5;
+  --cls-accent: #b8542a;
+  --cls-accent-ink: #fff8f2;
+  --cls-ok: #3f6b3a;
+  --cls-warn: #9a6b12;
+  --cls-bad: #a3322a;
+  --cls-radius: 6px;
+  --cls-font: "Vazirmatn", Tahoma, sans-serif;
+}
