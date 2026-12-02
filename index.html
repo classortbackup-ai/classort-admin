@@ -279,7 +279,7 @@ const toast = (t) => { const el = document.getElementById("toast"); el.textConte
 const rpc = async (fn, args) => { const { data, error } = await sb.rpc(fn, args); if (error) throw error; return data; };
 const initials = (s) => (s || "?").trim().slice(0, 1);
 
-const BUILD = "نسخه‌ی ۴۱ · ۱۴۰۵/۰۹/۱۱";
+const BUILD = "نسخه‌ی ۴۲ · ۱۴۰۵/۰۹/۱۱";
 const STATUS = { active: "فعال", pending: "منتظر فعال‌سازی", suspended: "معلق", revoked: "باطل", expired: "منقضی" };
 const eff = (l) => (l.status === "active" && daysLeft(l.expires_at) <= 0) ? "expired" : l.status;
 const TABS = [
@@ -494,14 +494,37 @@ async function enterSupport(tenant) {
     boot();
   } catch (e) { toast(/no_grant/.test(e.message) ? "اجازه‌ی پشتیبانی تموم شده یا لغو شده." : msg(e)); boot(); }
 }
-async function exitSupport() { try { await rpc("owner_support_exit"); toast("از حالت پشتیبانی خارج شدی"); boot(); } catch (e) { toast(msg(e)); } }
+const EXIT_REPORTS = [
+  "پشتیبانی انجام شد؛ لطفاً برای هماهنگی تماس بگیرید.",
+  "مشکل بررسی و برطرف شد. اگر ابهامی بود تماس بگیرید.",
+  "بخشی از موارد اصلاح شد؛ برای ادامه لطفاً تماس بگیرید.",
+];
+function exitSupport() {
+  openDlg("خروج از حالت پشتیبانی", `
+    <p style="margin:0 0 12px;color:var(--ink2)">یک گزارش کوتاه برای ادمین دانشکده بگذار؛ بعد از خروج، بالای برنامه‌ی او نمایش داده می‌شود. خالی گذاشتن هم اشکالی ندارد.</p>
+    <label class="field">گزارش پشتیبانی<textarea name="note" rows="3" maxlength="2000" placeholder="مثلاً: پشتیبانی انجام شد، لطفاً تماس بگیرید."></textarea></label>
+    <div class="chips">${EXIT_REPORTS.map((t, i) => `<button type="button" class="chip" data-note="${i}">${esc(t)}</button>`).join("")}</div>
+    <div class="err"></div>`,
+    `<button class="btn pri">خروج و ثبت گزارش</button><button class="btn ghost" value="cancel">انصراف</button>`,
+    async (f) => {
+      const note = (f.get("note") || "").trim();
+      const r = await rpc("owner_support_exit", { p_note: note || null });
+      dlg.close();
+      toast(r && r.report ? "خارج شدی — گزارش برای ادمین ثبت شد" : "از حالت پشتیبانی خارج شدی");
+      boot();
+    });
+  dlgForm.querySelectorAll("[data-note]").forEach((b) => b.onclick = () => {
+    const ta = dlgForm.querySelector("[name=note]");
+    ta.value = EXIT_REPORTS[+b.dataset.note]; ta.focus();
+  });
+}
 
 const ACT = {
   "workspace.save": "ذخیره‌ی داده", "version.save": "ذخیره‌ی نسخه", "version.delete": "حذف نسخه", "version.restore": "بازگردانی نسخه",
   "member.add": "افزودن کاربر", "member.remove": "حذف کاربر", "member.update": "تغییر نقش/وضعیت کاربر", "member.password": "تغییر رمز کاربر",
   "devices.reset": "ریست دستگاه", "device.register": "ثبت دستگاه جدید", "license.activate": "فعال‌سازی لایسنس",
   "support.grant": "اجازه‌ی پشتیبانی", "support.revoke": "لغو اجازه‌ی پشتیبانی", "support.enter": "ورود پشتیبانی", "support.exit": "خروج پشتیبانی",
-  "support.snapshot": "نسخه‌ی پشتیبان قبل از ویرایش پشتیبانی", "problem.report": "گزارش مشکل",
+  "support.report": "گزارش پایان پشتیبانی", "support.snapshot": "نسخه‌ی پشتیبان قبل از ویرایش پشتیبانی", "problem.report": "گزارش مشکل",
   "owner.license.update": "تغییر لایسنس توسط مالک", "owner.member.disable": "تغییر وضعیت کاربر توسط مالک",
 };
 async function activityDlg(tenant) {
