@@ -76,6 +76,7 @@ aside.rail{position:sticky;top:0;height:100vh;display:flex;flex-direction:column
 .ri svg{width:23px;height:23px}
 .ri:hover{background:rgba(238,243,248,.1);color:#EEF3F8}
 .ri.on{background:var(--rail-on);color:var(--rail-on-ink)}
+.ri:disabled{opacity:.45;pointer-events:none}
 .ri .tip{position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%) translateX(6px);background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;white-space:nowrap;padding:5px 11px;border-radius:8px;opacity:0;pointer-events:none;transition:.15s;z-index:40}
 .ri:hover .tip{opacity:1;transform:translateY(-50%)}
 .rail .sp{flex:1}
@@ -89,6 +90,9 @@ aside.rail{position:sticky;top:0;height:100vh;display:flex;flex-direction:column
 .tabs a.on{color:var(--ink)}
 .top .sp{flex:1}
 .who{font-size:12.5px;color:var(--mute)}
+.who .ver{font-size:10.5px;opacity:.6;margin-inline-start:10px;white-space:nowrap}
+.who .lnk{border:0;background:0;padding:0;color:var(--acc);font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;margin-inline-start:10px;white-space:nowrap}
+.who .lnk:hover{color:var(--acc2);text-decoration:underline}
 main{padding:10px 40px 60px;min-width:0}
 
 /* page header */
@@ -207,6 +211,7 @@ dialog form{display:flex;flex-direction:column;max-height:90vh}
   .top{padding:16px 18px 10px;border-radius:0;flex-wrap:wrap;gap:6px}
   .top .who{order:-1;width:100%;display:flex;justify-content:space-between;align-items:center}
   .top .who b{font-size:17px;color:var(--ink);font-weight:800}
+  .who .ver{display:none}
   .tabs{gap:20px;width:100%;padding-bottom:2px}
   .tabs a{font-size:19px}
   main{padding:6px 14px 30px}
@@ -274,6 +279,7 @@ const toast = (t) => { const el = document.getElementById("toast"); el.textConte
 const rpc = async (fn, args) => { const { data, error } = await sb.rpc(fn, args); if (error) throw error; return data; };
 const initials = (s) => (s || "?").trim().slice(0, 1);
 
+const BUILD = "نسخه‌ی ۴۰ · ۱۴۰۵/۰۹/۱۱";
 const STATUS = { active: "فعال", pending: "منتظر فعال‌سازی", suspended: "معلق", revoked: "باطل", expired: "منقضی" };
 const eff = (l) => (l.status === "active" && daysLeft(l.expires_at) <= 0) ? "expired" : l.status;
 const TABS = [
@@ -296,7 +302,7 @@ function setTheme() {
 function renderLogin(error = "") {
   $root.innerHTML = `<div class="login"><form class="box" id="lf">
     <div class="mark">${LOGO}</div>
-    <h1>کلاسورت</h1><p>پنل مالک · مدیریت لایسنس دانشکده‌ها</p>
+    <h1>کلاسورت</h1><p>پنل مالک · مدیریت لایسنس دانشکده‌ها · ${BUILD}</p>
     <label class="field">ایمیل<input class="ltr" type="email" name="email" required autocomplete="username" inputmode="email"></label>
     <label class="field">رمز<input class="ltr" type="password" name="password" required autocomplete="current-password"></label>
     <div class="err">${esc(error)}</div>
@@ -312,14 +318,63 @@ function renderLogin(error = "") {
 }
 
 /* ---------- data ---------- */
-async function boot() {
+async function boot(opts = {}) {
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) return renderLogin();
+  if (!session) { renderLogin(); return false; }
   S.email = session.user.email;
   if (!S.L) renderShell();
   try { [S.L, S.X] = await Promise.all([rpc("owner_overview"), rpc("owner_inbox")]); }
-  catch (e) { await sb.auth.signOut(); S.L = null; S.X = null; return renderLogin(msg(e)); }
+  catch (e) {
+    // A manual refresh must not throw the owner out (SIGNED_OUT) on a network hiccup.
+    if (opts.soft) throw e;
+    await sb.auth.signOut(); S.L = null; S.X = null; renderLogin(msg(e)); return false;
+  }
   renderShell();
+  return true;
+}
+
+/* ---------- rail actions (must be wired in every view) ---------- */
+let syncing = false;
+const RAIL = {
+  new: () => newLicense(),
+  sync: (btn) => syncNow(btn),
+  theme: () => setTheme(),
+  out: async () => { await sb.auth.signOut(); S.L = null; S.X = null; renderLogin(); },
+};
+function wireRail() {
+  $root.querySelectorAll("[data-a]").forEach((b) => {
+    const fn = RAIL[b.dataset.a];
+    if (fn) b.onclick = () => fn(b);
+  });
+  const chpw = document.getElementById("chpw");
+  if (chpw) chpw.onclick = changePassword;
+}
+function changePassword() {
+  openDlg("تغییر رمز مالک", `
+    <label class="field">رمز فعلی<input class="ltr" type="password" name="old" autocomplete="current-password" required></label>
+    <label class="field">رمز جدید (حداقل ۸ کاراکتر)<input class="ltr" type="password" name="p1" autocomplete="new-password" minlength="8" required></label>
+    <label class="field">تکرار رمز جدید<input class="ltr" type="password" name="p2" autocomplete="new-password" minlength="8" required></label>
+    <div class="err"></div>`,
+    `<button class="btn pri">ذخیره‌ی رمز</button><button class="btn ghost" value="cancel">انصراف</button>`,
+    async (f) => {
+      const p1 = f.get("p1") || "", p2 = f.get("p2") || "";
+      if (p1.length < 8) throw new Error("رمز جدید باید حداقل ۸ کاراکتر باشه.");
+      if (p1 !== p2) throw new Error("رمز جدید و تکرارش یکی نیستن.");
+      const { error: bad } = await sb.auth.signInWithPassword({ email: S.email, password: f.get("old") || "" });
+      if (bad) throw new Error("رمز فعلی درست نیست.");
+      const { error } = await sb.auth.updateUser({ password: p1 });
+      if (error) throw error;
+      dlg.close(); toast("رمز عوض شد");
+    });
+}
+async function syncNow(btn) {
+  if (syncing) return;
+  syncing = true;
+  if (btn) btn.disabled = true;
+  toast("در حال به‌روزرسانی…");
+  try { if (await boot({ soft: true })) toast("به‌رو شد"); }
+  catch (e) { toast(msg(e)); }
+  finally { syncing = false; if (btn) btn.disabled = false; }
 }
 
 /* ---------- shell ---------- */
@@ -341,7 +396,7 @@ function renderShell() {
     <div class="wrap">
       ${actingBar()}
       <div class="top">
-        <div class="who"><b class="mobile-only">${S.view === "lic" ? "لایسنس‌ها" : "صندوق"}</b><span class="ltr num">${esc(S.email)}</span></div>
+        <div class="who"><b class="mobile-only">${S.view === "lic" ? "لایسنس‌ها" : "صندوق"}</b><span class="ltr num">${esc(S.email)}</span><span class="ver">${BUILD}</span><button class="lnk" id="chpw" type="button">تغییر رمز</button></div>
         <nav class="tabs">${S.view === "lic"
           ? TABS.map(([k, t, fn]) => `<a data-t="${k}" class="${S.tab === k ? "on" : ""}">${t}${S.L ? `<small>${fa(cnt(fn))}</small>` : ""}</a>`).join("")
           : ITABS.map(([k, t]) => `<a data-it="${k}" class="${S.itab === k ? "on" : ""}">${t}${S.X ? `<small>${fa(itabCount(k))}</small>` : ""}</a>`).join("")}</nav>
@@ -364,11 +419,8 @@ function renderShell() {
   $root.querySelectorAll("[data-it]").forEach((a) => a.onclick = () => { S.itab = a.dataset.it; renderShell(); });
   $root.querySelectorAll("[data-v]").forEach((a) => a.onclick = () => { S.view = a.dataset.v; renderShell(); scrollTo(0, 0); });
   const ex = document.getElementById("exitSupport"); if (ex) ex.onclick = exitSupport;
+  wireRail();   // BUGFIX: used to sit after the inbox early-return, so the rail buttons were dead in the inbox view
   if (S.view === "inbox") return renderInbox();
-  $root.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => ({
-    new: newLicense, sync: () => { boot(); toast("به‌روز شد"); }, theme: setTheme,
-    out: async () => { await sb.auth.signOut(); S.L = null; renderLogin(); },
-  })[b.dataset.a]());
   const q = document.getElementById("q"); if (!q) return;
   q.oninput = () => { S.q = q.value; renderList(); };
   renderList();
